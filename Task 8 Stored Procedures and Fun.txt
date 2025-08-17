@@ -1,0 +1,56 @@
+-- Task 8: Stored Procedures and Functions
+
+-- 1. Stored Procedure – Get Employees by Department
+DELIMITER $$
+
+CREATE PROCEDURE GetEmployeesByDept(IN dept_id INT)
+BEGIN
+    SELECT emp_id, first_name, last_name, salary
+    FROM employees
+    WHERE department_id = dept_id;
+END $$
+
+DELIMITER ;
+
+-- Usage
+CALL GetEmployeesByDept(2);
+
+---------------------------------------------------
+
+-- 2. Stored Procedure with Conditional Logic – Salary Raise
+DELIMITER $$
+
+CREATE PROCEDURE UpdateSalary(IN empId INT, IN raisePercent DECIMAL(5,2))
+BEGIN
+    IF raisePercent > 0 THEN
+        UPDATE employees
+        SET salary = salary + (salary * raisePercent / 100)
+        WHERE emp_id = empId;
+    END IF;
+END $$
+
+DELIMITER ;
+
+-- Usage
+CALL UpdateSalary(101, 10);
+
+---------------------------------------------------
+
+-- 3. Function – Get Annual Salary of an Employee
+DELIMITER $$
+
+CREATE FUNCTION GetAnnualSalary(empId INT)
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    DECLARE annual DECIMAL(10,2);
+    SELECT salary * 12 INTO annual
+    FROM employees
+    WHERE emp_id = empId;
+    RETURN annual;
+END $$
+
+DELIMITER ;
+
+-- Usage
+SELECT GetAnnualSalary(101);
